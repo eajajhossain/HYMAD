@@ -215,18 +215,3 @@ Ablation runs (`ablation_run1.py`, `ablation_run2.py`) are independent and can b
 4. **K-stratification** — K_matched=0.032 proves PE-static and CFG features genuinely corroborate each other
 
 ---
-
-## Citation
-
-```bibtex
-@article{hymad2025,
-  title   = {HyMaD: A Hybrid Multi-Modal Malware Detection Framework Using
-             CFG Graph Embeddings, Temporal Ensemble Learning, and
-             Dempster--Shafer Evidence Fusion},
-  author  = {[Author]},
-  journal = {Mathematics},
-  publisher = {MDPI},
-  year    = {2025},
-  note    = {Under review}
-}
-```
