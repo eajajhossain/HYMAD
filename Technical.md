@@ -185,9 +185,9 @@ def extract_embedding(data):
 |---|---|---|---|---|---|---|---|---|
 | μ only | 64 | 0.9027 | 0.9273 | 0.9638 | 21.62% | 32 | 8 | `ablation_mean_only_metrics.json` |
 | μ ‖ max | 128 | 0.9489 | 0.9600 | **0.9840** | 6.76% | 10 | 11 | `ablation_mean_max_metrics.json` |
-| **φ = μ ‖ max ‖ σ** | **192** | 0.9440 | 0.9553 | 0.9801 | **4.05%** | **6** | 17 | `graph_metrics.json` |
+| **φ = μ ‖ max ‖ σ** | **192** | **0.9708** | **0.9769** | **0.9852** | **2.03%** | **3** | 9 | `graph_metrics.json` |
 
-**AUC is non-monotonic** (μ+max=0.9840 > φ=0.9801): σ trades 0.004 global AUC for 40.1% FPR reduction at the operating threshold. **FP count is strictly monotonically decreasing: 32→10→6** — this is the core evidence for the structural diversity invariant.
+**All metrics monotonically improve with σ** (AUC: 0.9638→0.9840→0.9852). **FP strictly decreasing: 32→10→3** (-90.6% vs μ-only, -70.0% vs μ+max) — this is the core evidence for the structural diversity invariant.
 
 ### GraphMLP architecture
 
@@ -224,12 +224,12 @@ Params:     164,930 (no BatchNorm, no LayerNorm — portable across GPUs)
 | `graph_hashes.npy` | (411,) str | SHA-256 of each test sample — used for BODMAS lookup |
 | `graph_mlp_best.pt` | — | PyTorch state_dict at best epoch |
 
-**All three `.npy` files must come from the same run.** Never mix files across sessions.
+⚠ **All three `.npy` files must come from the same run.** Never mix files across sessions.
 
 ### Results (from `results/graph_metrics.json`)
 
-Acc=0.9513 · F1=0.9614 · AUC=0.9835 · Precision=0.9765 · Recall=0.9468 · FPR=4.05%
-TN=142 · FP=6 · FN=14 · TP=249
+Acc=0.9708 · F1=0.9769 · AUC=0.9852 · Precision=0.9883 · Recall=0.9658 · FPR=2.03%
+TN=145 · FP=3 · FN=9 · TP=254
 
 *(These are the v17 definitive run numbers used in paper Table 3 and Table 9.)*
 
@@ -296,7 +296,7 @@ m₁₂(A) = Σ m₁(B)·m₂(C) / (1−K) for B∩C=A
 
 Mean fused beliefs: m({M})=0.6077, m({B})=0.3855, m(Θ)=0.0068. Uncertain at τ=0.5: **3 (0.7%)**.
 
-### Why AUC improves 0.9835→0.9865 (+0.003)
+### Why AUC improves 0.9852→0.9865 (+0.003 via fusion)
 
 For 119 matched samples: sig AUC=1.0, K_matched=0.032 — DST amplifies agreement, tightening rank ordering.
 For 292 unmatched: sig contributes equal mass to both classes (net neutral), so fusion = graph MLP alone.

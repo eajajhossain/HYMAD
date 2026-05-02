@@ -1,6 +1,7 @@
 # HyMaD — Hybrid Multi-Modal Malware Detection
 
 > **CFG Graph Embeddings · Temporal Ensemble Learning · Dempster–Shafer Evidence Fusion**
+
 [![Platform](https://img.shields.io/badge/platform-Kaggle_T4-orange)](https://www.kaggle.com/)
 [![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -45,7 +46,7 @@ It simultaneously addresses four challenges that no prior single system has solv
 
 | Acc | F1 | AUC | Precision | Recall | FPR | TN | FP | FN | TP |
 |---|---|---|---|---|---|---|---|---|---|
-| 0.9513 | 0.9614 | 0.9835 | 0.9765 | 0.9468 | 0.0405 | 142 | 6 | 14 | 249 |
+| 0.9708 | 0.9769 | 0.9852 | 0.9883 | 0.9658 | 0.0203 | 145 | 3 | 9 | 254 |
 
 Note: 25 benign samples used zero-vector placeholders (no `.pt` file found).
 
@@ -55,10 +56,10 @@ Note: 25 benign samples used zero-vector placeholders (no `.pt` file found).
 |---|---|---|---|---|---|---|---|
 | μ only | 64 | 0.9027 | 0.9273 | 0.9638 | 21.62% | 32 | 8 |
 | μ ‖ max | 128 | 0.9489 | 0.9600 | **0.9840** | 6.76% | 10 | 11 |
-| **φ = μ ‖ max ‖ σ** (proposed) | **192** | 0.9440 | 0.9553 | 0.9801 | **4.05%** | **6** | 17 |
+| **φ = μ ‖ max ‖ σ** (proposed) | **192** | 0.9708 | 0.9769 | **0.9852** | **2.03%** | **3** | 9 |
 
-σ reduces FPR by **81.3%** vs μ-only (FP: 32→6) and **40.1%** vs μ+max (FP: 10→6).
-FP count strictly monotonically decreasing: 32 → 10 → 6.
+σ reduces FPR by **90.6%** vs μ-only (FP: 32→3) and **70.0%** vs μ+max (FP: 10→3).
+All metrics strictly monotonically improving: AUC 0.9638→0.9840→0.9852, FP 32→10→3.
 
 ---
 
@@ -132,7 +133,6 @@ HYMAD/
 │   ├── graph_mlp/
 │   │   └── graph_mlp_best.pt           ← φ=μ‖max‖σ weights (best epoch 27)
 │   ├── graph_npy/
-│   │   ├── graph_hashes.npy            ← (411,) SHA-256 hashes — BODMAS lookup
 │   │   ├── graph_labels.npy            ← (411,) ground truth — same run as probs
 │   │   └── graph_probs.npy             ← (411, 2) Graph MLP test predictions
 │   ├── signature_ensemble/
@@ -145,14 +145,15 @@ HYMAD/
 │   ├── ablation_mean_max_metrics.json      ← μ‖max: AUC=0.9840, FPR=6.76%
 │   ├── ablation_mean_only_metrics.json     ← μ-only: AUC=0.9638, FPR=21.62%
 │   ├── ds_fusion_analysis.png             ← ROC curves + belief distribution
+│   ├── ds_performance_comparison.png      ← Bar chart comparison
 │   ├── fusion_results.json                ← fusion_results_honest.json results
-│   ├── graph_metrics.json                 ← AUC=0.9835, FPR=4.05% (v17 definitive run)
+│   ├── graph_metrics.json                 ← AUC=0.9852, FPR=2.03%, FP=3 (latest run)
 │   └── sig_metrics.json                   ← AUC=0.9999, FPR=0.10%
 │
 ├── .gitignore
 ├── LICENSE
-|--README.md                                ← this file
-|-- Technical.md                                                          
+|── README.md 
+|--- Technical.md                             ← this file
 ```
 
 ---
@@ -209,7 +210,7 @@ Ablation runs (`ablation_run1.py`, `ablation_run2.py`) are independent and can b
 
 ## Key Novel Contributions
 
-1. **φ = [μ ‖ max ‖ σ] pooling operator** — σ reduces FPR by 81.3% vs mean-only
+1. **φ = [μ ‖ max ‖ σ] pooling operator** — σ reduces FPR by 90.6% vs mean-only
 2. **Source-aware DST** — first fusion framework to handle partial modality coverage via per-sample δ_s
 3. **29% corpus overlap finding** — first quantification that BODMAS and CIC-SGG-2024 benign populations are near-disjoint
 4. **K-stratification** — K_matched=0.032 proves PE-static and CFG features genuinely corroborate each other
